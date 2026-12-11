@@ -9,6 +9,12 @@ project is pre-1.0, minor is the strongest signal available, so read it as
 
 ## Unreleased
 
+### Fixed
+
+- `fetch_outputs` now retrieves the outputs of a remote job submitted with
+  `wait=False`, instead of failing with a refused connection to the local
+  default server.
+
 ### Added
 
 - **`list_saved_workflows` / `get_saved_workflow` read ComfyUI's own workflow

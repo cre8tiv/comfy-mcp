@@ -850,9 +850,10 @@ machine's catalog as the remote's.
   still retrieves a **remote** job's files, because it never asks a server which job that is: the
   same comfy-cli run that submitted the job wrote a state file **on this machine** keyed by
   `prompt_id`, and for a non-loopback target that file records each output as an absolute
-  `http://<remote>:<port>/view?…` URL, which `comfy download` then streams from the remote. It falls
-  back to querying the local default server only when no such state file exists (an id this machine
-  never submitted). `run_workflow(wait=True)` / `job(action="status")` return those same URLs if you
+  `http://<remote>:<port>/view?…` URL, which `comfy download` then streams from the remote. When the
+  state file records no outputs (a `wait=False` run) or does not exist (an id this machine never
+  submitted), `comfy download` asks a server instead, and `fetch_outputs` points it at the configured
+  remote through `COMFY_LOCAL_URL`. `run_workflow(wait=True)` / `job(action="status")` return those same URLs if you
   would rather hand them off than copy bytes.
 - **Discovery / validation** (`nodes`, `validate_workflow`, and the
   `local_check` block on `fetch_template` / `get_template`) — their comfy-cli verbs *do* accept

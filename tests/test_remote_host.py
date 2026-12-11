@@ -377,6 +377,20 @@ def test_download_not_forwarded(patched_run, monkeypatch):
     assert calls[0]["cmd"][4:] == ["download", "abc", "-o", "/tmp/out"]
 
 
+def test_fetch_outputs_points_the_server_fallback_at_the_remote(
+    patched_run, monkeypatch
+):
+    """A ``wait=False`` job has no recorded outputs, so ``download`` asks a server."""
+    monkeypatch.delenv("COMFY_LOCAL_URL", raising=False)
+    monkeypatch.setenv("COMFYUI_URL", "http://gpu.example:8188")
+    calls = patched_run(envelope())
+
+    server.fetch_outputs("abc", "/tmp/out")
+
+    assert calls[0]["cmd"][4:] == ["download", "abc", "-o", "/tmp/out"]
+    assert calls[0]["env"]["COMFY_LOCAL_URL"] == "http://gpu.example:8188"
+
+
 def test_fetch_outputs_docs_do_not_deny_remote_retrieval():
     """Not-forwarded must not be documented as not-working, for this one verb.
 

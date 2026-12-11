@@ -7870,7 +7870,13 @@ def fetch_outputs(
         args += ["-o", out_dir]
     if url_only:
         args.append("--url-only")
-    data = _run_comfy(*args, timeout=300.0)
+    # A run submitted with ``wait=False`` records no outputs in its state file, so
+    # ``download`` asks a server for them, and it takes no ``--host``/``--port``.
+    local_url = None
+    resolved = target._forward_target()
+    if resolved is not None and target._host_fits_local_url(resolved[0]):
+        local_url = f"http://{target._format_target_endpoint(resolved[0], resolved[1])}"
+    data = _run_comfy(*args, timeout=300.0, local_url=local_url)
     # ``url_only=True`` downloads no bytes, so there is nothing on disk to inline
     # — short-circuit rather than let basename matching surface stale files from
     # a previous run into ``out_dir`` (which would contradict the docstring).
